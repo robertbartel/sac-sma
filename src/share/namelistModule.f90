@@ -61,14 +61,18 @@ contains
     ! if not given, the program looks for 'namelist.input' in run directory as a default
     character(len=*), intent (in), optional :: namelist_file
     
+#if SAC_DEBUG >= 1
     print*, 'Reading namelist'
+#endif
 
     ! -- open and read namelist file
     open(33, file=namelist_file, form="formatted")
     read(33, SAC_CONTROL)
     close(33)
-    
+
+#if SAC_DEBUG >= 1
     print*, ' -- simulating basin ', main_id, ' with ', n_hrus, ' hrus'
+#endif
 
     ! -- transfer to namelist datatype
     this%main_id             = main_id

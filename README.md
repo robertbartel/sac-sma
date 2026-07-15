@@ -49,6 +49,28 @@ cd ../test_cases/ex1/run/
 ../../../cmake_build/sac namelist.bmi.HHWM8
 ```
 
+## Controlling Output Verbosity
+
+By default, builds are quiet: informational `print` statements describing initialization and run progress are
+compiled out, so only errors and warnings are written to the console.  This produces less cluttered logs and
+slightly more efficient executables, which is especially beneficial for large Ngen runs with many catchments.
+
+Verbosity is controlled at build-configuration time via the `DEBUG_VERBOSITY` CMake variable, which sets the
+`SAC_DEBUG` preprocessor macro used to gate these prints (with "greater-than-or-equal" logic; i.e. a setting of
+`2` includes levels `0`, `1`, and `2`).  The levels are:
+
+- `0`: Nothing (only errors and warnings print) — the default
+- `1`: Model info (parameter/namelist reading, file initialization, etc.)
+- `2`: BMI/driver info (run orchestration messages from the stand-alone driver)
+
+Set it when generating the build directory, e.g.:
+```bash
+cmake -B cmake_build -DDEBUG_VERBOSITY=1 -S .
+```
+
+If `DEBUG_VERBOSITY` is not specified, it defaults to `1` for `Debug` builds (`-DCMAKE_BUILD_TYPE=Debug`) and
+`0` otherwise.
+
 ## Running in [Ngen](https://github.com/NOAA-OWP/ngen)
 
 The following are instructions for building the Sac-SMA BMI module shared library.  In particular, this is necessary to run the Sac-SMA model in the [Next Generation Water Resources Modeling Framework](https://github.com/NOAA-OWP/ngen).

@@ -44,10 +44,14 @@ program multi_driver
   !  Initialize
   !  Call the initialize_from_file() subroutine in src/RunSnow17.f90
   !---------------------------------------------------------------------
+#if SAC_DEBUG >= 2
   print*, "Initializing run ..."
+#endif
   call get_command_argument(1, namelist_file, status=status)
 
+#if SAC_DEBUG >= 2
   print*, "Retrieved namelist file ... ", namelist_file
+#endif
   !if( .not. ( present(namelist_file) ) ) then
   if( status /= 0 ) then
     namelist_file = "namelist.input"
@@ -66,9 +70,11 @@ program multi_driver
   ! create optional screen output for run times
   call unix_to_datehr(current_time, start_datehr) 
   call unix_to_datehr(end_time, end_datehr) 
+#if SAC_DEBUG >= 2
   print*,'----';
   print*, 'Running model => start: ', start_datehr, ' end: ', end_datehr, ' timesteps: ', int((end_time - current_time)/dt)
   print*,'----'
+#endif
   
   ! loop through while current time <= end time (
   do while (current_time .le. end_time)
@@ -82,8 +88,12 @@ program multi_driver
   ! All model finalization code in ../src/RunSac.f90
   !---------------------------------------------------------------------
 
+#if SAC_DEBUG >= 2
   print*, "Finalizing..."
+#endif
   status = m%finalize()
+#if SAC_DEBUG >= 2
   print*, "DONE"
+#endif
 
 end program multi_driver

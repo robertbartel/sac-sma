@@ -34,8 +34,10 @@ contains
 
     ! open parameter file
     open(unit=51,file=trim(param_file_name),status='old')
-  
+
+#if SAC_DEBUG >= 1
     print*, 'Reading Sac-SMA parameters'
+#endif
   
     ! --- now loop through parameter file and assign parameters 
     n_params_read = 0
@@ -146,11 +148,13 @@ contains
     integer        :: nh     ! loop counter
     
     ! local variables
-    integer			    :: yr, mnth, dy, hr, found_start, ios, skipcount
+    integer			    :: yr, mnth, dy, hr, found_start, skipcount
     DOUBLE PRECISION                :: pcp, tav, pet
 
     ! --- code ------------------------------------------------------------------
+#if SAC_DEBUG >= 1
     print*, 'Initializing forcing files'
+#endif
     found_start = 0
     
     do nh=1, runinfo%n_hrus
@@ -178,9 +182,11 @@ contains
       ! Skip 1-line header
       read(runinfo%forcing_fileunits(nh), *)
       
-      ! advance to first record needed in simulation 
+      ! advance to first record needed in simulation
       skipcount = 0
-      do while(ios .ge. 0)
+      ! NOTE: loop on the read's own status (ierr), which is initialized and updated each iteration;
+      !       the previous condition tested 'ios', which was never initialized or updated here.
+      do while(ierr .ge. 0)
         ! forcing could have any format (not fixed width)
         read (UNIT=runinfo%forcing_fileunits(nh), FMT=*, IOSTAT=ierr) yr, mnth, dy, hr, pcp, tav, pet
 
@@ -193,8 +199,10 @@ contains
       end do
       
       if(nh .eq. 1) then
+#if SAC_DEBUG >= 1
         print*, ' -- skipped ', skipcount ,' initial records in forcing files'
-      endif 
+#endif
+      endif
       
       ! backspace the file to the previous record
       backspace runinfo%forcing_fileunits(nh)
@@ -289,7 +297,9 @@ contains
 
     ! --- code ------------------------------------------------------------------
 
+#if SAC_DEBUG >= 1
     print*, 'Initializing output files'
+#endif
 
     ! Open the main basin-average output file and write header
     filename = trim(namelist%output_root) // trim(namelist%main_id)	// '.txt'
@@ -337,8 +347,10 @@ contains
     integer        :: nh     ! loop counter
 
     ! --- code ------------------------------------------------------------------
-    
+
+#if SAC_DEBUG >= 1
     print*, 'Initializing new restart files'
+#endif
 
     ! if user setting is to write out state files, open one for each snowband and write header row
     if (namelist%write_states == 1) then
@@ -412,13 +424,17 @@ contains
     integer               :: states_found         ! counter to match hrus
     
     ! ---- code -----
+#if SAC_DEBUG >= 1
     print*, 'Reading restart files'
-    
+#endif
+
     ! starting statefiles match format of statefile outputs (date then variables)
     !   statefile read looks for matching date timestep before run start because states are written at end of timestep
     prev_datetime = (runinfo%start_datetime - runinfo%dt)         ! decrement unix model run time in seconds by DT
     call unix_to_datehr (dble(prev_datetime), state_datehr)    ! create statefile datestring to match
+#if SAC_DEBUG >= 1
     print*, ' -- state datehr: ', state_datehr
+#endif
     
     ! loop over hrus and read and store initial state values
     states_found = 0          ! set counter
